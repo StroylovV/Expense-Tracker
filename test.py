@@ -6,7 +6,6 @@ from pathlib import Path
 
 current_date = date.today().isoformat()
 data=[]
-id_counter=0
 counter=0
 del_id=0
 sum=0
@@ -29,11 +28,22 @@ def Save_data(data): #Запись в файл
         json.dump(data, f, indent=4, ensure_ascii=False)
 
 
+
+
+def get_id(data):
+    if not data:
+        return 1
+    return max(i["ID"] for i in data)+1
+
+
 data = load_data()
 print(f"Загружено {len(data)} записей")
 
-def add(id_counter,current_date,description,amount,data):   #Добавление элемента
-    id_counter+=1
+id_counter=get_id(data)
+counter=len(data)
+
+def add(current_date,description,amount,data):   #Добавление элемента
+    global id_counter
 
     a={
         "ID":id_counter,
@@ -43,8 +53,11 @@ def add(id_counter,current_date,description,amount,data):   #Добавлени�
     }
     data.append(a)
     Save_data(data)
+    id_counter += 1
     
-    return id_counter
+    return id_counter - 1
+
+
 
 
 def List(data, lim): #Выводим все элементы таблицой  
@@ -93,10 +106,13 @@ def Limit(total,lim): #Лимит по расходам
 
 
 while counter<2:
+    print("Введите тип рассхода")
     description=str(input())
+    print("введите цену")
     amount=int(input())
-    counter = add(counter, current_date, description, amount, data)
+    #counter = add(counter, current_date, description, amount, data)
 #del_id=int(input())
+print("Введите лимит")
 lim=int(input())
 #Delete(data, del_id)
 List(data, lim)
